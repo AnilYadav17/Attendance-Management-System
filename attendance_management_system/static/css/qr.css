@@ -1,0 +1,132 @@
+/* QR Scanner Container */
+#reader {
+  max-width: 600px;
+  margin: 30px auto;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-glow);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+}
+
+#reader video {
+  border-radius: var(--radius-md);
+}
+
+/* Scan Result Messages */
+.scan-result {
+  margin-top: 30px;
+  padding: 24px;
+  border-radius: var(--radius-md);
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+  animation: slideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(8px);
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.scan-success {
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--accent-light);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+}
+
+.scan-error {
+  background: rgba(239, 68, 68, 0.1);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+.scan-info {
+  background: rgba(99, 102, 241, 0.1);
+  color: var(--primary-light);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+}
+
+/* QR Scanner Instructions */
+.scanner-instructions {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  padding: 32px;
+  border-radius: var(--radius-lg);
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.scanner-instructions h3 {
+  margin-bottom: 12px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.scanner-instructions p {
+  font-size: 1rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+/* QR Code Display (for teachers) */
+.qr-display {
+  text-align: center;
+  padding: 32px;
+}
+
+#qr-code-container {
+  background: white;
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  display: inline-block;
+  margin: 24px auto;
+  box-shadow: 0 0 50px rgba(99, 102, 241, 0.2);
+}
+
+.qr-code-container img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.session-info {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  padding: 32px;
+  border-radius: var(--radius-lg);
+  margin-bottom: 24px;
+}
+
+.session-info h2 {
+  margin-bottom: 16px;
+  font-size: 1.75rem;
+  font-weight: 800;
+}
+
+/* Live Attendance Counter */
+.live-count {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 16px;
+}
+
+#attendance-count {
+  font-size: 2rem;
+  color: var(--primary-light);
+  margin: 0 8px;
+  font-weight: 800;
+}

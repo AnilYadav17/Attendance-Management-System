@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit User - Admin{% endblock %}
+{% block header_title %}Edit User{% endblock %}
+
+{% block content %}
+<div class="card fade-in" style="max-width: 600px; margin: 0 auto;">
+    <h3 style="display: flex; align-items: center; gap: 10px; margin-bottom: 24px;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--primary-light);"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        Edit User: {{ target_user.get_full_name|default:target_user.username }}
+    </h3>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group">
+            <label>Username</label>
+            <input 
+                type="text" 
+                class="form-control" 
+                value="{{ target_user.username }}" 
+                readonly 
+                style="background: rgba(15, 23, 42, 0.6); border-color: rgba(255, 255, 255, 0.04); cursor: not-allowed; color: var(--text-muted);"
+            >
+            <small style="color: var(--text-dim); margin-top: 4px; display: block;">Username cannot be modified.</small>
+        </div>
+        
+        <div class="form-group">
+            <label>First Name</label>
+            <input type="text" name="first_name" class="form-control" value="{{ target_user.first_name }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label>Last Name</label>
+            <input type="text" name="last_name" class="form-control" value="{{ target_user.last_name }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="email" class="form-control" value="{{ target_user.email }}" required>
+        </div>
+        
+        {% if target_user.is_student %}
+        <div class="form-group">
+            <label>Roll Number</label>
+            <input type="text" name="roll_number" class="form-control" value="{{ target_user.student_profile.roll_number }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label>Batch</label>
+            <select name="batch" class="form-control" style="background: rgba(15, 23, 42, 0.9); color: var(--text-main);">
+                <option value="" style="background: var(--bg-card); color: var(--text-muted);">Select Batch</option>
+                {% for batch in batches %}
+                <option value="{{ batch.id }}" {% if target_user.student_profile.batch.id == batch.id %}selected{% endif %} style="background: var(--bg-card); color: var(--text-main);">
+                    {{ batch.name }} ({{ batch.year }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        {% endif %}
+        
+        {% if target_user.is_teacher %}
+        <div class="form-group">
+            <label>Assigned Subjects</label>
+            <div style="max-height: 220px; overflow-y: auto; border: 1px solid var(--border); padding: 12px; border-radius: var(--radius-md); background: rgba(15, 23, 42, 0.3);">
+                {% for subject in subjects %}
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px; padding: 6px 10px; border-radius: var(--radius-sm); transition: background 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background='transparent'">
+                    <input 
+                        type="checkbox" 
+                        name="subjects" 
+                        value="{{ subject.id }}" 
+                        id="sub-{{ subject.id }}"
+                        style="accent-color: var(--primary); cursor: pointer;"
+                        {% if subject in target_user.teacher_profile.subjects.all %}checked{% endif %}
+                    >
+                    <label for="sub-{{ subject.id }}" style="margin: 0; font-weight: 500; color: var(--text-muted); cursor: pointer; user-select: none; text-transform: none; letter-spacing: normal;">
+                        {{ subject.name }} ({{ subject.batch.name }})
+                    </label>
+                </div>
+                {% empty %}
+                <p style="color: var(--text-dim); margin: 0; font-size: 0.9rem;">No subjects available. Please create subjects first.</p>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <div style="margin-top: 32px; display: flex; gap: 16px;">
+            <button type="submit" class="btn btn-primary" style="flex: 1; height: 48px;">Save Changes</button>
+            <a href="{% url 'manage_users' %}" class="btn btn-danger" style="flex: 1; height: 48px; text-decoration: none; display: flex; align-items: center; justify-content: center;">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

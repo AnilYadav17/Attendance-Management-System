@@ -1,0 +1,537 @@
+{% extends 'base.html' %} {% load static %} {% block title %}My Profile - Attendance Management System{% endblock %} {% block header_title %}My Profile{% endblock %} {% block extra_css %}
+<style>
+  .profile-grid {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+  
+  .profile-sidebar {
+    position: sticky;
+    top: calc(var(--header-height) + 24px);
+  }
+  
+  .profile-card {
+    text-align: center;
+  }
+  
+  .profile-avatar-large {
+    width: 100px;
+    height: 100px;
+    background: var(--gradient-primary);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 38px;
+    font-weight: 800;
+    text-transform: uppercase;
+    box-shadow: var(--shadow-glow);
+    margin: 0 auto 20px auto;
+    border: 3px solid rgba(255, 255, 255, 0.08);
+  }
+  
+  .profile-name {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+  }
+  
+  .profile-badge-container {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+  
+  .profile-badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: var(--radius-full);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .profile-badge.student {
+    background-color: rgba(59, 130, 246, 0.1);
+    color: #60a5fa;
+    border: 1px solid rgba(59, 130, 246, 0.2);
+  }
+  .profile-badge.teacher {
+    background-color: rgba(16, 185, 129, 0.1);
+    color: var(--accent-light);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+  }
+  .profile-badge.admin {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+  }
+  
+  .profile-info-list {
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+    margin-bottom: 8px;
+    text-align: left;
+  }
+  
+  .profile-info-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+  
+  .profile-info-item svg {
+    color: var(--primary-light);
+    flex-shrink: 0;
+  }
+  
+  .profile-info-item .info-val {
+    margin-left: auto;
+    font-weight: 600;
+    color: var(--text-main);
+  }
+  
+  .profile-stats-section {
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+    margin-top: 24px;
+  }
+  
+  .profile-stats-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 16px;
+    text-align: left;
+  }
+  
+  .stats-card-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .stat-card-item {
+    background: rgba(15, 23, 42, 0.4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: all 0.2s ease;
+  }
+  
+  .stat-card-item:hover {
+    border-color: var(--border-focus);
+    background: rgba(15, 23, 42, 0.6);
+  }
+  
+  .stat-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-sm);
+    background: rgba(37, 99, 235, 0.1);
+    color: var(--primary-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  
+  .stat-icon.accent {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--accent-light);
+  }
+  
+  .stat-icon.warning {
+    background: rgba(245, 158, 11, 0.1);
+    color: #fbbf24;
+  }
+  
+  .stat-info {
+    text-align: left;
+  }
+  
+  .stat-num {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--text-main);
+    line-height: 1.2;
+  }
+  
+  .stat-lbl {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  
+  /* Form Column styling */
+  .section-header {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--text-main);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 24px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .section-header svg {
+    color: var(--primary-light);
+  }
+  
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+  
+  .grid-full {
+    grid-column: 1 / -1;
+  }
+  
+  .readonly-input {
+    background: rgba(15, 23, 42, 0.6) !important;
+    border-color: rgba(255, 255, 255, 0.04) !important;
+    cursor: not-allowed !important;
+    color: var(--text-muted) !important;
+  }
+  
+  /* Subjects view for Faculty */
+  .faculty-subjects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-top: 8px;
+  }
+  
+  .subject-card-detail {
+    background: rgba(15, 23, 42, 0.3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    display: flex;
+    align-items: start;
+    gap: 14px;
+    transition: all 0.2s ease;
+  }
+  
+  .subject-card-detail:hover {
+    border-color: var(--border-focus);
+    background: rgba(15, 23, 42, 0.5);
+  }
+  
+  .subject-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--accent-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  
+  .subject-info-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 4px;
+  }
+  
+  .subject-info-sub {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+  
+  .subject-info-batch {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    font-weight: 500;
+  }
+  
+  @media (max-width: 992px) {
+    .profile-grid {
+      grid-template-columns: 1fr;
+    }
+    .profile-sidebar {
+      position: static;
+    }
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="profile-container fade-in">
+  <div class="profile-grid">
+    <!-- Left Column: Sidebar Summary & Stats -->
+    <div class="profile-sidebar">
+      <div class="card profile-card">
+        <div class="profile-avatar-large">
+          {% if user.first_name or user.last_name %}
+            {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+          {% else %}
+            {{ user.username|slice:":2"|upper }}
+          {% endif %}
+        </div>
+        <h2 class="profile-name">{{ user.get_full_name|default:user.username }}</h2>
+        
+        <div class="profile-badge-container">
+          {% if user.is_superuser %}
+            <span class="profile-badge admin">Administrator</span>
+          {% elif user.is_teacher %}
+            <span class="profile-badge teacher">Teacher / Faculty</span>
+          {% elif user.is_student %}
+            <span class="profile-badge student">Student</span>
+          {% endif %}
+        </div>
+        
+        <div class="profile-info-list">
+          <div class="profile-info-item">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <span>Email</span>
+            <span class="info-val">{{ user.email|default:"Not Set" }}</span>
+          </div>
+          
+          <div class="profile-info-item">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+            <span>Joined</span>
+            <span class="info-val">{{ user.date_joined|date:"M d, Y" }}</span>
+          </div>
+          
+          <div class="profile-info-item">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>Last Login</span>
+            <span class="info-val">{{ user.last_login|date:"M d, P"|default:"N/A" }}</span>
+          </div>
+        </div>
+        
+        {% if stats %}
+        <div class="profile-stats-section">
+          <h3 class="profile-stats-title">Performance Summary</h3>
+          <div class="stats-card-list">
+            
+            {% if user.is_superuser %}
+              <div class="stat-card-item">
+                <div class="stat-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <div class="stat-info">
+                  <div class="stat-num">{{ stats.total_students }}</div>
+                  <div class="stat-lbl">Total Students</div>
+                </div>
+              </div>
+              <div class="stat-card-item">
+                <div class="stat-icon accent">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+                <div class="stat-info">
+                  <div class="stat-num">{{ stats.total_teachers }}</div>
+                  <div class="stat-lbl">Total Teachers</div>
+                </div>
+              </div>
+              <div class="stat-card-item">
+                <div class="stat-icon warning">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-10 9h18Z"/><path d="m2 17 10 9 10-9"/><path d="m2 12 10 9 10-9"/></svg>
+                </div>
+                <div class="stat-info">
+                  <div class="stat-num">{{ stats.total_batches }}</div>
+                  <div class="stat-lbl">Active Batches</div>
+                </div>
+              </div>
+            {% endif %}
+            
+            {% if user.is_teacher %}
+              <div class="stat-card-item">
+                <div class="stat-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                </div>
+                <div class="stat-info">
+                  <div class="stat-num">{{ stats.total_subjects }}</div>
+                  <div class="stat-lbl">Assigned Subjects</div>
+                </div>
+              </div>
+              <div class="stat-card-item">
+                <div class="stat-icon accent">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </div>
+                <div class="stat-info">
+                  <div class="stat-num">{{ stats.total_sessions }}</div>
+                  <div class="stat-lbl">Total Sessions</div>
+                </div>
+              </div>
+            {% endif %}
+            
+            {% if user.is_student %}
+              <div class="stat-card-item">
+                <div class="stat-icon">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
+                <div class="stat-info">
+                  <div class="stat-num">{{ stats.total_attendance }}</div>
+                  <div class="stat-lbl">Classes Attended</div>
+                </div>
+              </div>
+              <div class="stat-card-item">
+                <div class="stat-icon accent">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" x2="5" y1="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>
+                </div>
+                <div class="stat-info">
+                  <div class="stat-num">{{ stats.attendance_percentage }}%</div>
+                  <div class="stat-lbl">Attendance Rate</div>
+                </div>
+              </div>
+            {% endif %}
+            
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Right Column: Settings & Details Form -->
+    <div class="profile-main-content">
+      <div class="card">
+        <h3 class="section-header">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Personal Information
+        </h3>
+        
+        <form method="POST" action="{% url 'profile' %}">
+          {% csrf_token %}
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="username">Username</label>
+              <input
+                type="text"
+                id="username"
+                class="form-control readonly-input"
+                value="{{ user.username }}"
+                readonly
+              />
+              <small style="color: var(--text-dim); margin-top: 4px; display: block;">Username cannot be modified.</small>
+            </div>
+            
+            <div class="form-group">
+              <label for="email">Email Address</label>
+              <input
+                type="email"
+                name="email"
+                id="email"
+                class="form-control"
+                value="{{ user.email }}"
+                required
+              />
+            </div>
+            
+            <div class="form-group">
+              <label for="first_name">First Name</label>
+              <input
+                type="text"
+                name="first_name"
+                id="first_name"
+                class="form-control"
+                value="{{ user.first_name }}"
+                required
+              />
+            </div>
+            
+            <div class="form-group">
+              <label for="last_name">Last Name</label>
+              <input
+                type="text"
+                name="last_name"
+                id="last_name"
+                class="form-control"
+                value="{{ user.last_name }}"
+                required
+              />
+            </div>
+            
+            <div class="grid-full" style="margin-top: 8px;">
+              <button type="submit" class="btn btn-primary" style="width: 100%; height: 50px;">
+                Save Personal Profile Changes
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Academic Details Card -->
+      {% if user.is_student or user.is_teacher %}
+      <div class="card" style="margin-top: 24px;">
+        <h3 class="section-header">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/></svg>
+          Academic Details
+        </h3>
+        
+        {% if user.is_student %}
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Roll Number</label>
+            <input
+              type="text"
+              class="form-control readonly-input"
+              value="{{ stats.roll_number|default:user.student_profile.roll_number|default:'N/A' }}"
+              readonly
+            />
+          </div>
+          
+          <div class="form-group">
+            <label>Assigned Batch</label>
+            <input
+              type="text"
+              class="form-control readonly-input"
+              value="{{ stats.batch_name|default:user.student_profile.batch.name|default:'Unassigned' }}"
+              readonly
+            />
+          </div>
+        </div>
+        {% endif %}
+        
+        {% if user.is_teacher %}
+        <div>
+          <label style="display: block; font-size: 0.875rem; font-weight: 600; color: var(--text-muted); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.05em;">Your Assigned Subjects</label>
+          <div class="faculty-subjects-grid">
+            {% for subject in user.teacher_profile.subjects.all %}
+            <div class="subject-card-detail">
+              <div class="subject-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>
+              </div>
+              <div style="text-align: left;">
+                <div class="subject-info-title">{{ subject.name }}</div>
+                <div class="subject-info-sub">Code: {{ subject.code }}</div>
+                <div class="subject-info-batch">{{ subject.batch.name }} ({{ subject.batch.year }})</div>
+              </div>
+            </div>
+            {% empty %}
+            <div class="grid-full" style="text-align: center; padding: 24px; border: 1px dashed var(--border); border-radius: var(--radius-md); color: var(--text-muted);">
+              No subjects have been assigned to you by the administrator.
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

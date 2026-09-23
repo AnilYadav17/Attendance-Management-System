@@ -5,7 +5,7 @@
 [![Django](https://img.shields.io/badge/Framework-Django%204.2-092E20?style=for-the-badge&logo=django)](https://www.djangoproject.com/)
 [![MySQL](https://img.shields.io/badge/Database-MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](LICENSE)
-[![Maintenance](https://img.shields.io/badge/Maintained%3F-yes-green.svg?style=for-the-badge)](https://github.com/AnilYadav17/Attendance-Management-System)
+[![Maintenance](https://img.shields.io/badge/Maintained%3F-yes-green.svg?style=for-the-badge)](https://github.com/AnilYadav17/Attendance_Management_System)
 
 > **Elevate Institutional Efficiency** with a state-of-the-art geo-fenced QR attendance ecosystem. Secure, instant, and architected for scale.
 
@@ -63,7 +63,7 @@ graph TD
 ### 1. Environment Preparation
 ```bash
 # Clone and enter
-git clone https://github.com/AnilYadav17/Attendance-Management-System.git
+git clone https://github.com/AnilYadav17/Attendance_Management_System.git
 cd Attendance-Management-System
 
 # Initialize Virtual Env
